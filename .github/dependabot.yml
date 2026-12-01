@@ -12,3 +12,9 @@ updates:
     - 0.20.4
     - 0.20.5
     - 0.21.0
+- package-ecosystem: npm
+  directory: "/web"
+  schedule:
+    interval: daily
+    time: "11:00"
+  open-pull-requests-limit: 10
