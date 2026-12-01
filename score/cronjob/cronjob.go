@@ -9,9 +9,7 @@ import (
 func Register(allChecks *checks.Checks) {
 	allChecks.RegisterCronJobCheck("CronJob has deadline", `Makes sure that all CronJobs has a configured deadline`, cronJobHasDeadline)
 	allChecks.RegisterCronJobCheck("CronJob RestartPolicy", `Makes sure CronJobs have a valid RestartPolicy`, cronJobHasRestartPolicy)
-	// Optional: many clusters intentionally rely on the controller-manager time zone.
-	// Enable when schedules must not silently follow the control-plane TZ.
-	allChecks.RegisterOptionalCronJobCheck("CronJob has time zone", `Makes sure that CronJobs set an explicit timeZone for the schedule`, cronJobHasTimeZone)
+	allChecks.RegisterCronJobCheck("CronJob has time zone", `Makes sure that CronJobs set an explicit timeZone for the schedule`, cronJobHasTimeZone)
 }
 
 func cronJobHasDeadline(job ks.CronJob) (score scorecard.TestScore, err error) {
