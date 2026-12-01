@@ -29,6 +29,16 @@ func TestDeploymentHasPodAntiAffinityRequired(t *testing.T) {
 	testExpectedScore(t, "deployment-host-antiaffinity-required.yaml", "Deployment has host PodAntiAffinity", scorecard.GradeAllOK)
 }
 
+func TestDeploymentHasHostTopologySpread(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "deployment-host-topologyspread.yaml", "Deployment has host PodAntiAffinity", scorecard.GradeAllOK)
+}
+
+func TestDeploymentHasHostTopologySpreadNoSelectorMatch(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "deployment-host-topologyspread-no-match.yaml", "Deployment has host PodAntiAffinity", scorecard.GradeWarning)
+}
+
 func TestDeploymentHasPodAntiAffinityNotSet(t *testing.T) {
 	t.Parallel()
 	testExpectedScore(t, "deployment-host-antiaffinity-not-set.yaml", "Deployment has host PodAntiAffinity", scorecard.GradeWarning)
@@ -48,6 +58,11 @@ func TestStatefulSetHasPodAntiAffinityPreffered(t *testing.T) {
 func TestStatefulSetHasPodAntiAffinityRequired(t *testing.T) {
 	t.Parallel()
 	testExpectedScore(t, "statefulset-host-antiaffinity-required.yaml", "StatefulSet has host PodAntiAffinity", scorecard.GradeAllOK)
+}
+
+func TestStatefulSetHasHostTopologySpread(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "statefulset-host-topologyspread.yaml", "StatefulSet has host PodAntiAffinity", scorecard.GradeAllOK)
 }
 
 func TestStatefulSetHasPodAntiAffinityNotSet(t *testing.T) {

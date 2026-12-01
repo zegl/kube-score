@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: statefulset-topology-spread
+spec:
+  selector:
+    matchLabels:
+      app: foo
+  replicas: 10
+  template:
+    metadata:
+      labels:
+        app: foo
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchExpressions:
+          - key: app
+            operator: In
+            values:
+            - foo
+      containers:
+      - name: foobar
+        image: foo:bar

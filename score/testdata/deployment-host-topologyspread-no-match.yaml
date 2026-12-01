@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-topology-spread-no-match
+spec:
+  replicas: 10
+  template:
+    metadata:
+      labels:
+        app: foo
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: not-foo
+      containers:
+      - name: foobar
+        image: foo:bar
