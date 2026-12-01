@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm
+  namespace: default
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ns
