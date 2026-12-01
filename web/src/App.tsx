@@ -5,7 +5,7 @@ import Run from './Run'
 function App() {
   return (
     <RootContainer>
-      <div style={{ display: 'flex', gap: 16, alignItems: "center", justifyItems: "center", justifyContent: "space-between", flex: 1, flexShrink: 0, flexWrap: "wrap", width: "100%" }}>
+      <div style={{ display: 'flex', gap: 16, alignItems: "center", justifyItems: "center", justifyContent: "space-between", flexWrap: "wrap", width: "100%" }}>
         <div style={{ display: 'flex', gap: 8, alignItems: "center", flex: 1, flexShrink: 0, }}>
           <img src={kubeScoreLogo} style={{ height: 60 }} alt="kube-score logo" />
           <h1 style={{ fontSize: 32, textWrap: "nowrap" }}>kube-score</h1>
@@ -45,11 +45,19 @@ function App() {
 
 const RootContainer = styled.div`
   margin: 0 auto;
-  padding: 0.5;
+  padding: 8px;
   text-align: left;
 
   @media (min-width: 1024px) {
-    padding: 2rem;
+    padding: calc(2rem + 8px);
+    box-sizing: border-box;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+
+    & > :not(:last-child) {
+      flex-shrink: 0;
+    }
   }
 `
 
