@@ -65,12 +65,12 @@ func deploymentHasAntiAffinity(deployment appsv1.Deployment) (score scorecard.Te
 
 	warn := func() {
 		score.Grade = scorecard.GradeWarning
-		score.AddComment("", "Deployment does not have a host podAntiAffinity set", "It's recommended to set a podAntiAffinity that stops multiple pods from a deployment from being scheduled on the same node. This increases availability in case the node becomes unavailable.")
+		score.AddComment("", "Deployment does not have a host podAntiAffinity set", "It's recommended to set a podAntiAffinity, or an equivalent topologySpreadConstraints, that stops multiple pods from a deployment from being scheduled on the same node. This increases availability in case the node becomes unavailable.")
 	}
 
 	labels := internal.MapLabels(deployment.Spec.Template.GetObjectMeta().GetLabels())
 
-	if hasTopologySpreadConstraints(labels, deployment.Spec.Template.Spec.TopologySpreadConstraints) {
+	if spreadsAcrossApprovedDomains(labels, deployment.Spec.Template.Spec.TopologySpreadConstraints) {
 		score.Grade = scorecard.GradeAllOK
 		return
 	}
@@ -102,12 +102,12 @@ func statefulsetHasAntiAffinity(statefulset appsv1.StatefulSet) (score scorecard
 
 	warn := func() {
 		score.Grade = scorecard.GradeWarning
-		score.AddComment("", "StatefulSet does not have a host podAntiAffinity set", "It's recommended to set a podAntiAffinity that stops multiple pods from a statefulset from being scheduled on the same node. This increases availability in case the node becomes unavailable.")
+		score.AddComment("", "StatefulSet does not have a host podAntiAffinity set", "It's recommended to set a podAntiAffinity, or an equivalent topologySpreadConstraints, that stops multiple pods from a statefulset from being scheduled on the same node. This increases availability in case the node becomes unavailable.")
 	}
 
 	labels := internal.MapLabels(statefulset.Spec.Template.GetObjectMeta().GetLabels())
 
-	if hasTopologySpreadConstraints(labels, statefulset.Spec.Template.Spec.TopologySpreadConstraints) {
+	if spreadsAcrossApprovedDomains(labels, statefulset.Spec.Template.Spec.TopologySpreadConstraints) {
 		score.Grade = scorecard.GradeAllOK
 		return
 	}
@@ -140,12 +140,12 @@ var approvedTopologyKeys = map[string]struct{}{
 	"failure-domain.beta.kubernetes.io/zone":   {},
 }
 
-// hasTopologySpreadConstraints reports whether the pod defines a
+// spreadsAcrossApprovedDomains reports whether the pod defines a
 // topologySpreadConstraint that spreads its own pods across an approved
 // topology domain. This is treated as equivalent to a host podAntiAffinity:
 // it keeps replicas off the same node/zone, but unlike anti-affinity it lets
 // more than one pod share a node once the skew allows it. See #613.
-func hasTopologySpreadConstraints(selfLabels internal.MapLabels, constraints []corev1.TopologySpreadConstraint) bool {
+func spreadsAcrossApprovedDomains(selfLabels internal.MapLabels, constraints []corev1.TopologySpreadConstraint) bool {
 	for _, c := range constraints {
 		if _, ok := approvedTopologyKeys[c.TopologyKey]; !ok {
 			continue
