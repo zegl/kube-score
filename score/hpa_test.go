@@ -3,6 +3,8 @@ package score
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
+
 	"github.com/zegl/kube-score/config"
 	ks "github.com/zegl/kube-score/domain"
 
@@ -31,13 +33,32 @@ func TestHorizontalPodAutoscalerV2beta2TargetsDeployment(t *testing.T) {
 
 func TestHorizontalPodAutoscalerV2TargetsUnknownCRD(t *testing.T) {
 	t.Parallel()
-	// Argo Rollouts' "Rollout" (argoproj.io/v1alpha1) is a drop-in replacement for
-	// apps/v1 Deployment that is commonly used as an HPA scaleTargetRef. kube-score
-	// does not parse this (or any other) CRD kind, so it is never registered in
-	// allTargetableObjs, and the HPA-target check reports a false-positive CRITICAL
-	// "The HPA target does not match anything" even though the target object is
-	// present in the same input. See issue #332.
 	testExpectedScore(t, "hpa-targets-argo-rollout.yaml", "HorizontalPodAutoscaler has target", scorecard.GradeAllOK)
+}
+
+func TestHorizontalPodAutoscalerV2TargetsUnknownCRDOtherNamespace(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "hpa-targets-argo-rollout-other-namespace.yaml", "HorizontalPodAutoscaler has target", scorecard.GradeCritical)
+}
+
+func TestUnparsedKindsProduceNoScorecard(t *testing.T) {
+	t.Parallel()
+	sc, err := testScore([]ks.NamedReader{testFile("unparsed-kinds.yaml")}, nil, &config.RunConfiguration{
+		KubernetesVersion: config.Semver{Major: 1, Minor: 18},
+	})
+	assert.NoError(t, err)
+	assert.Empty(t, sc)
+}
+
+func TestUnknownKindIsNotScored(t *testing.T) {
+	t.Parallel()
+	sc, err := testScore([]ks.NamedReader{testFile("hpa-targets-argo-rollout.yaml")}, nil, &config.RunConfiguration{
+		KubernetesVersion: config.Semver{Major: 1, Minor: 18},
+	})
+	assert.NoError(t, err)
+	for _, o := range sc {
+		assert.NotEqual(t, "Rollout", o.TypeMeta.Kind)
+	}
 }
 
 func TestHorizontalPodAutoscalerHasNoTarget(t *testing.T) {

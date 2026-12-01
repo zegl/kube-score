@@ -66,6 +66,12 @@ type Metas interface {
 	Metas() []BothMeta
 }
 
+// TargetableObjects returns all parsed objects that can be referenced by
+// other objects, including kinds that kube-score has no dedicated parser for.
+type TargetableObjects interface {
+	TargetableObjects() []BothMeta
+}
+
 type Pod interface {
 	Pod() corev1.Pod
 	FileLocationer
@@ -153,6 +159,7 @@ type HorizontalPodAutoscalers interface {
 
 type AllTypes interface {
 	Metas
+	TargetableObjects
 	Pods
 	PodSpeccers
 	Services

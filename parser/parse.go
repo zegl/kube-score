@@ -104,6 +104,7 @@ type detectMetadata struct {
 
 type parsedObjects struct {
 	bothMetas            []ks.BothMeta
+	unparsedMetas        []ks.BothMeta // kinds without a dedicated parser
 	pods                 []ks.Pod
 	podspecers           []ks.PodSpecer
 	networkPolicies      []ks.NetworkPolicy
@@ -150,6 +151,12 @@ func (p *parsedObjects) StatefulSets() []ks.StatefulSet {
 
 func (p *parsedObjects) Metas() []ks.BothMeta {
 	return p.bothMetas
+}
+
+func (p *parsedObjects) TargetableObjects() []ks.BothMeta {
+	all := make([]ks.BothMeta, 0, len(p.bothMetas)+len(p.unparsedMetas))
+	all = append(all, p.bothMetas...)
+	return append(all, p.unparsedMetas...)
 }
 
 func (p *parsedObjects) NetworkPolicies() []ks.NetworkPolicy {
@@ -425,19 +432,11 @@ func (p *Parser) decodeItem(s *parsedObjects, detectedVersion schema.GroupVersio
 		s.bothMetas = append(s.bothMetas, ks.BothMeta{TypeMeta: hpa.TypeMeta, ObjectMeta: hpa.ObjectMeta, FileLocationer: h})
 
 	default:
-		// detectedVersion's Kind is never empty here (detectAndDecode already
-		// validated that), but the object itself is of a kind kube-score has
-		// no dedicated parser for -- most commonly a CRD such as Argo
-		// Rollouts' "Rollout" or Knative's "Service". Register it as a
-		// generic BothMeta (TypeMeta/ObjectMeta only, no PodSpec) so that
-		// checks which only need to confirm "an object with this
-		// apiVersion/kind/name/namespace exists" -- for example the HPA
-		// scaleTargetRef check in score/hpa -- don't report a false
-		// positive just because the target is a CRD kube-score can't fully
-		// parse. See issue #332.
+		// Kinds without a dedicated parser are kept with only apiVersion,
+		// kind, name and namespace set. They are not scored.
 		var meta detectMetadata
 		if err := yaml.Unmarshal(fileContents, &meta); err == nil && meta.Metadata.Name != "" {
-			s.bothMetas = append(s.bothMetas, ks.BothMeta{
+			s.unparsedMetas = append(s.unparsedMetas, ks.BothMeta{
 				TypeMeta: metav1.TypeMeta{
 					APIVersion: detectedVersion.GroupVersion().String(),
 					Kind:       detectedVersion.Kind,
