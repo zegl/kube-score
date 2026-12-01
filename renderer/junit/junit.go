@@ -3,6 +3,7 @@ package junit
 import (
 	"bytes"
 	"io"
+	"sort"
 
 	"github.com/jstemmer/go-junit-report/v2/junit"
 	"github.com/zegl/kube-score/scorecard"
@@ -14,7 +15,16 @@ func JUnit(scoreCard *scorecard.Scorecard) io.Reader {
 		Name: "kube-score",
 	}
 
-	for _, scoredObject := range *scoreCard {
+	// Print the items sorted by scorecard key
+	var keys []string
+	for k := range *scoreCard {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	for _, key := range keys {
+		scoredObject := (*scoreCard)[key]
+
 		testsuite := junit.Testsuite{
 			Name: scoredObject.HumanFriendlyRef(),
 		}
