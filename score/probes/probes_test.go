@@ -6,7 +6,23 @@ import (
 	"github.com/stretchr/testify/assert"
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/intstr"
 )
+
+func TestHTTPProbesOnDifferentNamedPorts(t *testing.T) {
+	readiness := &v1.Probe{ProbeHandler: v1.ProbeHandler{HTTPGet: &v1.HTTPGetAction{
+		Path: "/healthz",
+		Port: intstr.FromString("readiness"),
+	}}}
+	liveness := &v1.Probe{ProbeHandler: v1.ProbeHandler{HTTPGet: &v1.HTTPGetAction{
+		Path: "/healthz",
+		Port: intstr.FromString("liveness"),
+	}}}
+
+	if areProbesIdentical(readiness, liveness) {
+		t.Fatal("HTTP probes on different named ports were classified as identical")
+	}
+}
 
 func TestPodIsTargetedByService(t *testing.T) {
 	t.Run("single label match", func(t *testing.T) {
