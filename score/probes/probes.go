@@ -118,7 +118,7 @@ func containerProbesIdentical(allServices []ks.Service) func(ks.PodSpecer) (scor
 // areProbesIdentical checks if readiness and liveness probes are identical.
 func areProbesIdentical(r, l *corev1.Probe) bool {
 	if r.HTTPGet != nil && l.HTTPGet != nil {
-		return r.HTTPGet.Path == l.HTTPGet.Path && r.HTTPGet.Port.IntValue() == l.HTTPGet.Port.IntValue()
+		return r.HTTPGet.Path == l.HTTPGet.Path && r.HTTPGet.Port == l.HTTPGet.Port
 	}
 	if r.TCPSocket != nil && l.TCPSocket != nil {
 		return r.TCPSocket.Port == l.TCPSocket.Port
