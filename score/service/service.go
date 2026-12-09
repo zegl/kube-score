@@ -33,8 +33,8 @@ func serviceTargetsPod(pods []ks.Pod, podspecers []ks.PodSpecer) func(corev1.Ser
 	}
 
 	return func(service corev1.Service) (score scorecard.TestScore, err error) {
-		// Services of type ExternalName does not have a selector
-		if service.Spec.Type == corev1.ServiceTypeExternalName {
+		// Services of type ExternalName, and Services with manually managed endpoints, do not have a selector
+		if service.Spec.Type == corev1.ServiceTypeExternalName || len(service.Spec.Selector) == 0 {
 			score.Grade = scorecard.GradeAllOK
 			return
 		}

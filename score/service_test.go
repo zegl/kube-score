@@ -61,6 +61,11 @@ func TestServiceExternalName(t *testing.T) {
 	testExpectedScore(t, "service-externalname.yaml", "Service Targets Pod", scorecard.GradeAllOK)
 }
 
+func TestServiceWithoutSelector(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "service-without-selector.yaml", "Service Targets Pod", scorecard.GradeAllOK)
+}
+
 func TestServiceTypeNodePort(t *testing.T) {
 	t.Parallel()
 	testExpectedScore(t, "service-type-nodeport.yaml", "Service Type", scorecard.GradeWarning)
