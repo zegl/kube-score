@@ -78,6 +78,13 @@ func TestProbesTargetedByServiceNotTargeted(t *testing.T) {
 	assert.Equal(t, "The pod is not targeted by a service, skipping probe checks.", comments[0].Summary)
 }
 
+func TestProbesNotTargetedByServiceWithoutSelector(t *testing.T) {
+	t.Parallel()
+	comments := testExpectedScore(t, "pod-probes-service-without-selector.yaml", "Pod Probes", scorecard.GradeAllOK)
+	assert.Len(t, comments, 1)
+	assert.Equal(t, "The pod is not targeted by a service, skipping probe checks.", comments[0].Summary)
+}
+
 func TestProbesTargetedByServiceNotTargetedMultiLabels(t *testing.T) {
 	t.Parallel()
 	comments := testExpectedScore(t, "pod-probes-not-targeted-by-service-multi-labels.yaml", "Pod Probes", scorecard.GradeAllOK)

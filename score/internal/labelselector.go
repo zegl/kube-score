@@ -20,6 +20,11 @@ func (l MapLabels) Lookup(label string) (value string, exists bool) {
 }
 
 func LabelSelectorMatchesLabels(selectorLabels map[string]string, labels map[string]string) bool {
+	// A Service without a selector does not target any Pods, its endpoints are managed elsewhere.
+	if len(selectorLabels) == 0 {
+		return false
+	}
+
 	labelSelector := &metav1.LabelSelector{
 		MatchLabels: selectorLabels,
 	}
