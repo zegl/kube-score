@@ -44,7 +44,7 @@ func ingressTargetsServiceCommon(ingress ks.Ingress, allServices []ks.Service) (
 					for _, servicePort := range service.Spec.Ports {
 						if path.Backend.Service.Port.Number > 0 && servicePort.Port == path.Backend.Service.Port.Number {
 							pathHasMatch = true
-						} else if servicePort.Name == path.Backend.Service.Port.Name {
+						} else if path.Backend.Service.Port.Name != "" && servicePort.Name == path.Backend.Service.Port.Name {
 							pathHasMatch = true
 						}
 					}

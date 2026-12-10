@@ -50,3 +50,8 @@ func TestIngressNoPanicIssue388(t *testing.T) {
 	t.Parallel()
 	testExpectedScore(t, "ingress_issue388.yaml", "Ingress targets Service", scorecard.GradeAllOK)
 }
+
+func TestNetworkingIngressWrongUnnamedServicePort(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "ingress-networkingv1-wrong-service-port.yaml", "Ingress targets Service", scorecard.GradeCritical)
+}
