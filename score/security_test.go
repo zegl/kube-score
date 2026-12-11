@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/zegl/kube-score/config"
 	ks "github.com/zegl/kube-score/domain"
 	"github.com/zegl/kube-score/scorecard"
@@ -205,4 +206,43 @@ func TestContainerSecurityContextReadOnlyRootFilesystemNoSecurityContext(t *test
 		Summary:     "Container has no configured security context",
 		Description: "Set securityContext to run the container in a more secure context.",
 	})
+}
+
+func TestPodSecurityContextSeccompUnconfined(t *testing.T) {
+	t.Parallel()
+
+	structMap := make(map[string]struct{})
+	structMap["container-seccomp-profile"] = struct{}{}
+
+	comments := testExpectedScoreWithConfig(t, []ks.NamedReader{testFile("pod-seccomp-securecontext-unconfined.yaml")}, nil, &config.RunConfiguration{
+		EnabledOptionalTests: structMap,
+	}, "Container Seccomp Profile", scorecard.GradeWarning)
+	require.Len(t, comments, 1)
+	assert.Equal(t, "foobar", comments[0].Path)
+	assert.Equal(t, "The container runs with an Unconfined Seccomp profile", comments[0].Summary)
+}
+
+func TestContainerSecurityContextSeccompUnconfinedOverridesPod(t *testing.T) {
+	t.Parallel()
+
+	structMap := make(map[string]struct{})
+	structMap["container-seccomp-profile"] = struct{}{}
+
+	comments := testExpectedScoreWithConfig(t, []ks.NamedReader{testFile("pod-seccomp-container-securecontext-unconfined.yaml")}, nil, &config.RunConfiguration{
+		EnabledOptionalTests: structMap,
+	}, "Container Seccomp Profile", scorecard.GradeWarning)
+	require.Len(t, comments, 1)
+	assert.Equal(t, "foobaz", comments[0].Path)
+	assert.Equal(t, "The container runs with an Unconfined Seccomp profile", comments[0].Summary)
+}
+
+func TestContainerSecurityContextSeccompOverridesUnconfinedPod(t *testing.T) {
+	t.Parallel()
+
+	structMap := make(map[string]struct{})
+	structMap["container-seccomp-profile"] = struct{}{}
+
+	testExpectedScoreWithConfig(t, []ks.NamedReader{testFile("pod-seccomp-container-overrides-unconfined-ok.yaml")}, nil, &config.RunConfiguration{
+		EnabledOptionalTests: structMap,
+	}, "Container Seccomp Profile", scorecard.GradeAllOK)
 }
