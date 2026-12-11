@@ -109,11 +109,13 @@ func containerSecurityContextUserGroupID(ps ks.PodSpecer) (score scorecard.TestS
 	return
 }
 
-// podSeccompProfile checks that a Seccommp profile is configured. The
+// podSeccompProfile checks that a Seccomp profile is configured. The
 // seccompProfile can be specified either through annotation or securityContext.
 // There are two ways to specify the seccomp profile via securityContext --
 // at the pod level or  container level.
 // Pod level seccomp profile is preferred since it is applied to all containers.
+// A container level profile overrides the pod level profile, and a profile of
+// type Unconfined runs the container without seccomp, so it is not accepted.
 func podSeccompProfile(ps ks.PodSpecer) (score scorecard.TestScore, err error) {
 	metadata := ps.GetPodTemplateSpec().ObjectMeta
 
@@ -128,25 +130,26 @@ func podSeccompProfile(ps ks.PodSpecer) (score scorecard.TestScore, err error) {
 
 	//Check if seccomp is set via securityContext at Pod or Container Level
 	if !secured {
-		elements := make(map[string]bool)
-		if ps.GetPodTemplateSpec().Spec.SecurityContext != nil && ps.GetPodTemplateSpec().Spec.SecurityContext.SeccompProfile != nil {
-			secured = true
-		} else {
-			// This does not check initContainers, only Containers
-			for _, container := range ps.GetPodTemplateSpec().Spec.Containers {
-				if container.SecurityContext != nil && container.SecurityContext.SeccompProfile != nil {
-					elements[container.Name] = true
-					secured = true
-				} else {
-					score.AddComment(container.Name, "The container has not configured Seccomp", "Running containers with Seccomp is recommended to reduce the kernel attack surface")
-					elements[container.Name] = false
-				}
-			}
+		secured = true
+
+		var podProfile *corev1.SeccompProfile
+		if ps.GetPodTemplateSpec().Spec.SecurityContext != nil {
+			podProfile = ps.GetPodTemplateSpec().Spec.SecurityContext.SeccompProfile
 		}
 
-		// one unsecured container is enough to fail the test
-		for _, value := range elements {
-			if !value {
+		// This does not check initContainers, only Containers
+		for _, container := range ps.GetPodTemplateSpec().Spec.Containers {
+			profile := podProfile
+			if container.SecurityContext != nil && container.SecurityContext.SeccompProfile != nil {
+				profile = container.SecurityContext.SeccompProfile
+			}
+
+			switch {
+			case profile == nil:
+				score.AddComment(container.Name, "The container has not configured Seccomp", "Running containers with Seccomp is recommended to reduce the kernel attack surface")
+				secured = false
+			case profile.Type == corev1.SeccompProfileTypeUnconfined:
+				score.AddComment(container.Name, "The container runs with an Unconfined Seccomp profile", "Set seccompProfile.type to RuntimeDefault or Localhost. An Unconfined profile runs the container without Seccomp")
 				secured = false
 			}
 		}
