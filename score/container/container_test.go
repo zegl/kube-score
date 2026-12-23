@@ -610,3 +610,39 @@ func TestFailInitContainerMemoryRequestsEqualLimits(t *testing.T) {
 	assert.Equal(t, "Memory requests does not match limits", s.Comments[0].Summary)
 	assert.Equal(t, "Having equal requests and limits is recommended to avoid resource DDOS of the node during spikes. Set resources.requests.memory == resources.limits.memory", s.Comments[0].Description)
 }
+
+func TestContainerImageTagRegistryPort(t *testing.T) {
+	t.Parallel()
+
+	const digest = "@sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+	testcases := []struct {
+		image              string
+		expectedTag        scorecard.Grade
+		expectedPullPolicy scorecard.Grade
+	}{
+		{"app", scorecard.GradeCritical, scorecard.GradeAllOK},
+		{"localhost:5000/app", scorecard.GradeCritical, scorecard.GradeAllOK},
+		{"registry.example.com:5000/team/app", scorecard.GradeCritical, scorecard.GradeAllOK},
+		{"registry.example.com:5000/team/app:latest", scorecard.GradeCritical, scorecard.GradeAllOK},
+		{"registry.example.com:5000/team/app:v1", scorecard.GradeAllOK, scorecard.GradeCritical},
+		{"registry.example.com:5000/team/app" + digest, scorecard.GradeAllOK, scorecard.GradeCritical},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.image, func(t *testing.T) {
+			t.Parallel()
+			ps := &podSpeccer{spec: corev1.PodTemplateSpec{Spec: corev1.PodSpec{
+				Containers: []corev1.Container{{Name: "foobar", Image: tc.image}},
+			}}}
+
+			score, err := containerImageTag(ps)
+			assert.NoError(t, err)
+			assert.Equal(t, tc.expectedTag, score.Grade)
+
+			score, err = containerImagePullPolicy(ps)
+			assert.NoError(t, err)
+			assert.Equal(t, tc.expectedPullPolicy, score.Grade)
+		})
+	}
+}

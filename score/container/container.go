@@ -200,6 +200,8 @@ func containerImagePullPolicy(ps ks.PodSpecer) (score scorecard.TestScore, err e
 // containerTag returns the image tag
 // An empty string is returned if the image has no tag
 func containerTag(image string) string {
+	// A colon before the last slash belongs to the port of the registry
+	image = image[strings.LastIndex(image, "/")+1:]
 	imageParts := strings.Split(image, ":")
 	if len(imageParts) > 1 {
 		imageVersion := imageParts[len(imageParts)-1]
