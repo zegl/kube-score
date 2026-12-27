@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -171,6 +172,9 @@ func Empty() ks.AllTypes {
 	return &parsedObjects{}
 }
 
+// separatorSuffix matches the whitespace and comment that YAML allows after a "---" document separator
+var separatorSuffix = regexp.MustCompile(`(?m)^---[ \t]+(#.*)?$`)
+
 func (p *Parser) ParseFiles(files []ks.NamedReader) (ks.AllTypes, error) {
 	s := &parsedObjects{}
 
@@ -182,6 +186,9 @@ func (p *Parser) ParseFiles(files []ks.NamedReader) (ks.AllTypes, error) {
 
 		// Convert to unix style newlines
 		fullFile = bytes.ReplaceAll(fullFile, []byte("\r\n"), []byte("\n"))
+
+		// Separators can be followed by whitespace and a comment, reduce them to "---"
+		fullFile = separatorSuffix.ReplaceAll(fullFile, []byte("---"))
 
 		offset := 1 // Line numbers are 1 indexed
 
