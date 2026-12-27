@@ -2,7 +2,9 @@ package parser
 
 import (
 	"fmt"
+	"io"
 	"os"
+	"strings"
 	"testing"
 
 	ks "github.com/zegl/kube-score/domain"
@@ -72,4 +74,44 @@ spec:
 	fl := detectFileLocation("someName", 123, []byte(doc))
 	assert.Equal(t, "someName", fl.Name)
 	assert.Equal(t, 123, fl.Line)
+}
+
+type namedReader struct {
+	io.Reader
+	name string
+}
+
+func (n namedReader) Name() string {
+	return n.name
+}
+
+func TestParseDocumentSeparators(t *testing.T) {
+	const service = "apiVersion: v1\nkind: Service\nmetadata:\n  name: foo\n"
+
+	cases := map[string]string{
+		"plain":                  "---",
+		"trailing space":         "--- ",
+		"trailing tab":           "---\t",
+		"comment":                "--- # second",
+		"windows trailing space": "--- \r",
+	}
+
+	for name, separator := range cases {
+		t.Run(name, func(t *testing.T) {
+			parser, err := New(nil)
+			assert.NoError(t, err)
+
+			doc := separator + "\n" + service + separator + "\n" + service
+			objects, err := parser.ParseFiles([]ks.NamedReader{
+				namedReader{strings.NewReader(doc), "services.yaml"},
+			})
+			assert.NoError(t, err)
+
+			var lines []int
+			for _, s := range objects.Services() {
+				lines = append(lines, s.FileLocation().Line)
+			}
+			assert.Equal(t, []int{2, 7}, lines)
+		})
+	}
 }
