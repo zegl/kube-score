@@ -179,6 +179,17 @@ func TestPodContainerCPURequestsEqualLimits(t *testing.T) {
 	}, "Container CPU Requests Equal Limits", scorecard.GradeAllOK)
 }
 
+func TestPodContainerResourceRequestsEqualLimitsOnlyLimits(t *testing.T) {
+	t.Parallel()
+
+	structMap := make(map[string]struct{})
+	structMap["container-resource-requests-equal-limits"] = struct{}{}
+
+	testExpectedScoreWithConfig(t, []ks.NamedReader{testFile("pod-test-resources-only-limits.yaml")}, nil, &config.RunConfiguration{
+		EnabledOptionalTests: structMap,
+	}, "Container Resource Requests Equal Limits", scorecard.GradeAllOK)
+}
+
 func TestPodContainerResourceRequestsEqualLimitsNoLimits(t *testing.T) {
 	t.Parallel()
 

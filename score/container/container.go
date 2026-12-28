@@ -100,6 +100,10 @@ func containerCPURequestsEqualLimits(ps ks.PodSpecer) (score scorecard.TestScore
 	for _, container := range allContainers {
 		requests := &container.Resources.Requests
 		limits := &container.Resources.Limits
+		// Kubernetes sets the request to the limit if only the limit is set
+		if _, hasRequest := (*requests)[corev1.ResourceCPU]; !hasRequest && !limits.Cpu().IsZero() {
+			continue
+		}
 		if !requests.Cpu().Equal(*limits.Cpu()) {
 			score.AddComment(container.Name, "CPU requests does not match limits", "Having equal requests and limits is recommended to avoid resource DDOS of the node during spikes. Set resources.requests.cpu == resources.limits.cpu")
 			resourcesDoNotMatch = true
@@ -127,6 +131,10 @@ func containerMemoryRequestsEqualLimits(ps ks.PodSpecer) (score scorecard.TestSc
 	for _, container := range allContainers {
 		requests := &container.Resources.Requests
 		limits := &container.Resources.Limits
+		// Kubernetes sets the request to the limit if only the limit is set
+		if _, hasRequest := (*requests)[corev1.ResourceMemory]; !hasRequest && !limits.Memory().IsZero() {
+			continue
+		}
 		if !requests.Memory().Equal(*limits.Memory()) {
 			score.AddComment(container.Name, "Memory requests does not match limits", "Having equal requests and limits is recommended to avoid resource DDOS of the node during spikes. Set resources.requests.memory == resources.limits.memory")
 			resourcesDoNotMatch = true
