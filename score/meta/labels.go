@@ -1,7 +1,7 @@
 package meta
 
 import (
-	"regexp"
+	"k8s.io/apimachinery/pkg/util/validation"
 
 	"github.com/zegl/kube-score/domain"
 	"github.com/zegl/kube-score/score/checks"
@@ -14,9 +14,8 @@ func Register(allChecks *checks.Checks) {
 
 func validateLabelValues(meta domain.BothMeta) (score scorecard.TestScore, err error) {
 	score.Grade = scorecard.GradeAllOK
-	r := regexp.MustCompile("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")
 	for key, value := range meta.ObjectMeta.Labels {
-		if !r.MatchString(value) {
+		if len(validation.IsValidLabelValue(value)) > 0 {
 			score.Grade = scorecard.GradeCritical
 			score.AddComment(key, "Invalid label value", "The label value is invalid, and will not be accepted by Kubernetes")
 		}
