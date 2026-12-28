@@ -50,3 +50,8 @@ func TestIngressNoPanicIssue388(t *testing.T) {
 	t.Parallel()
 	testExpectedScore(t, "ingress_issue388.yaml", "Ingress targets Service", scorecard.GradeAllOK)
 }
+
+func TestNetworkingIngressV1ResourceBackend(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "ingress-networkingv1-resource-backend.yaml", "Ingress targets Service", scorecard.GradeAllOK)
+}

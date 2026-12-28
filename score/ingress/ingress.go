@@ -28,6 +28,11 @@ func ingressTargetsServiceCommon(ingress ks.Ingress, allServices []ks.Service) (
 
 		for _, path := range rule.IngressRuleValue.HTTP.Paths {
 
+			// The backend is another kind of object, such as a storage bucket
+			if path.Backend.Resource != nil {
+				continue
+			}
+
 			pathHasMatch := false
 
 			for _, srv := range allServices {
