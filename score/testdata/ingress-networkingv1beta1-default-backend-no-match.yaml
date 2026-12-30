@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: app-ingress
+spec:
+  backend:
+    serviceName: does-not-exist
+    servicePort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fallback
+spec:
+  selector:
+    app: fallback
+  ports:
+  - name: http
+    port: 80

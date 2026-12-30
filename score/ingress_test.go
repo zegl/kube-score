@@ -36,6 +36,22 @@ func TestNetworkingIngressV1TargetsServiceNoMatch(t *testing.T) {
 	testExpectedScore(t, "ingress-networkingv1-targets-service-no-match.yaml", "Ingress targets Service", scorecard.GradeCritical)
 }
 
+func TestIngressDefaultBackend(t *testing.T) {
+	t.Parallel()
+	for file, grade := range map[string]scorecard.Grade{
+		"ingress-networkingv1-default-backend.yaml":               scorecard.GradeAllOK,
+		"ingress-networkingv1-default-backend-resource.yaml":      scorecard.GradeAllOK,
+		"ingress-networkingv1-default-backend-no-match.yaml":      scorecard.GradeCritical,
+		"ingress-networkingv1beta1-default-backend-no-match.yaml": scorecard.GradeCritical,
+		"ingress-default-backend-no-match.yaml":                   scorecard.GradeCritical,
+	} {
+		t.Run(file, func(t *testing.T) {
+			t.Parallel()
+			testExpectedScore(t, file, "Ingress targets Service", grade)
+		})
+	}
+}
+
 func TestNetworkPolicyV1InvalidBackend(t *testing.T) {
 	t.Parallel()
 	testExpectedScore(t, "ingress-v1-invalid-backend.yaml", "Ingress targets Service", scorecard.GradeCritical)
