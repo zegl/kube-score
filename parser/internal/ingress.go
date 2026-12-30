@@ -34,6 +34,10 @@ func (i IngressV1) Rules() []networkingv1.IngressRule {
 	return i.Spec.Rules
 }
 
+func (i IngressV1) DefaultBackend() *networkingv1.IngressBackend {
+	return i.Spec.DefaultBackend
+}
+
 type IngressV1beta1 struct {
 	networkingv1beta1.Ingress
 	Location ks.FileLocation
@@ -91,6 +95,21 @@ func (i IngressV1beta1) Rules() []networkingv1.IngressRule {
 	return res
 }
 
+func (i IngressV1beta1) DefaultBackend() *networkingv1.IngressBackend {
+	if i.Spec.Backend == nil || i.Spec.Backend.Resource != nil {
+		return nil
+	}
+	return &networkingv1.IngressBackend{
+		Service: &networkingv1.IngressServiceBackend{
+			Name: i.Spec.Backend.ServiceName,
+			Port: networkingv1.ServiceBackendPort{
+				Name:   i.Spec.Backend.ServicePort.StrVal,
+				Number: i.Spec.Backend.ServicePort.IntVal,
+			},
+		},
+	}
+}
+
 type ExtensionsIngressV1beta1 struct {
 	extensionsv1beta1.Ingress
 	Location ks.FileLocation
@@ -142,6 +161,21 @@ func (i ExtensionsIngressV1beta1) Rules() []networkingv1.IngressRule {
 	}
 
 	return res
+}
+
+func (i ExtensionsIngressV1beta1) DefaultBackend() *networkingv1.IngressBackend {
+	if i.Spec.Backend == nil || i.Spec.Backend.Resource != nil {
+		return nil
+	}
+	return &networkingv1.IngressBackend{
+		Service: &networkingv1.IngressServiceBackend{
+			Name: i.Spec.Backend.ServiceName,
+			Port: networkingv1.ServiceBackendPort{
+				Name:   i.Spec.Backend.ServicePort.StrVal,
+				Number: i.Spec.Backend.ServicePort.IntVal,
+			},
+		},
+	}
 }
 
 func (i ExtensionsIngressV1beta1) FileLocation() ks.FileLocation {

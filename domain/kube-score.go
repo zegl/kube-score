@@ -59,6 +59,7 @@ type Ingress interface {
 	GetTypeMeta() metav1.TypeMeta
 	GetObjectMeta() metav1.ObjectMeta
 	Rules() []networkingv1.IngressRule
+	DefaultBackend() *networkingv1.IngressBackend
 	FileLocationer
 }
 

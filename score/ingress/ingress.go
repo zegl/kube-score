@@ -3,6 +3,8 @@ package ingress
 import (
 	"fmt"
 
+	networkingv1 "k8s.io/api/networking/v1"
+
 	ks "github.com/zegl/kube-score/domain"
 	"github.com/zegl/kube-score/score/checks"
 	"github.com/zegl/kube-score/scorecard"
@@ -21,7 +23,7 @@ func ingressTargetsService(allServices []ks.Service) func(ks.Ingress) (scorecard
 func ingressTargetsServiceCommon(ingress ks.Ingress, allServices []ks.Service) (score scorecard.TestScore, err error) {
 	allRulesHaveMatches := true
 
-	for _, rule := range ingress.Rules() {
+	for _, rule := range rulesWithDefaultBackend(ingress) {
 		if rule.IngressRuleValue.HTTP == nil {
 			continue
 		}
@@ -73,4 +75,22 @@ func ingressTargetsServiceCommon(ingress ks.Ingress, allServices []ks.Service) (
 	}
 
 	return
+}
+
+// rulesWithDefaultBackend returns the rules of the Ingress. A default backend that is a Service is
+// added as a rule of its own, so that it's checked in the same way as the other backends.
+func rulesWithDefaultBackend(ingress ks.Ingress) []networkingv1.IngressRule {
+	backend := ingress.DefaultBackend()
+	if backend == nil || backend.Service == nil {
+		return ingress.Rules()
+	}
+
+	defaultRule := networkingv1.IngressRule{
+		IngressRuleValue: networkingv1.IngressRuleValue{
+			HTTP: &networkingv1.HTTPIngressRuleValue{
+				Paths: []networkingv1.HTTPIngressPath{{Path: "defaultBackend", Backend: *backend}},
+			},
+		},
+	}
+	return append([]networkingv1.IngressRule{defaultRule}, ingress.Rules()...)
 }
