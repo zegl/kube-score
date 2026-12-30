@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-probes-identical-grpc
+  labels:
+    app: my-app
+spec:
+  containers:
+  - name: my-container
+    image: my-container:v1.0.0
+    readinessProbe:
+      grpc:
+        port: 9090
+    livenessProbe:
+      grpc:
+        port: 9090
+        service: ""
