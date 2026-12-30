@@ -133,7 +133,18 @@ func areProbesIdentical(r, l *corev1.Probe) bool {
 			return true
 		}
 	}
+	if r.GRPC != nil && l.GRPC != nil {
+		return r.GRPC.Port == l.GRPC.Port && grpcService(r.GRPC) == grpcService(l.GRPC)
+	}
 	return false
+}
+
+// grpcService returns the service name that the probe sends. An unset name is the same as an empty one.
+func grpcService(action *corev1.GRPCAction) string {
+	if action.Service == nil {
+		return ""
+	}
+	return *action.Service
 }
 
 // checkBasicProbes checks for the presence of readiness and liveness probes.

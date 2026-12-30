@@ -43,6 +43,18 @@ func TestProbesPodIdenticalExec(t *testing.T) {
 	assert.Equal(t, "Container has the same readiness and liveness probe", comments[0].Summary)
 }
 
+func TestProbesPodIdenticalGRPC(t *testing.T) {
+	t.Parallel()
+	comments := testExpectedScore(t, "pod-probes-identical-grpc.yaml", "Pod Probes Identical", scorecard.GradeCritical)
+	assert.Len(t, comments, 1)
+	assert.Equal(t, "Container has the same readiness and liveness probe", comments[0].Summary)
+}
+
+func TestProbesPodDifferentGRPC(t *testing.T) {
+	t.Parallel()
+	testExpectedScore(t, "pod-probes-different-grpc.yaml", "Pod Probes Identical", scorecard.GradeAllOK)
+}
+
 func TestProbesTargetedByService(t *testing.T) {
 	t.Parallel()
 	comments := testExpectedScore(t, "pod-probes-targeted-by-service.yaml", "Pod Probes", scorecard.GradeCritical)
