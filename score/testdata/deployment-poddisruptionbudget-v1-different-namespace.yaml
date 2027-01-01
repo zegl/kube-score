@@ -37,6 +37,7 @@ metadata:
   name: statefulset-test-1
   namespace: foo
 spec:
+  replicas: 2
   template:
     metadata:
       labels:
