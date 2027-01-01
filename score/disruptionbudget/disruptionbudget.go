@@ -49,7 +49,8 @@ func hasMatching(budgets []ks.PodDisruptionBudget, namespace string, labels map[
 
 func statefulSetHas(budgets []ks.PodDisruptionBudget) func(appsv1.StatefulSet) (scorecard.TestScore, error) {
 	return func(statefulset appsv1.StatefulSet) (score scorecard.TestScore, err error) {
-		if statefulset.Spec.Replicas != nil && *statefulset.Spec.Replicas < 2 {
+		// Replicas defaults to 1 when unset, and a PDB is not useful below 2 replicas
+		if statefulset.Spec.Replicas == nil || *statefulset.Spec.Replicas < 2 {
 			score.Skipped = true
 			score.AddComment("", "Skipped because the statefulset has less than 2 replicas", "")
 			return
@@ -74,7 +75,8 @@ func statefulSetHas(budgets []ks.PodDisruptionBudget) func(appsv1.StatefulSet) (
 
 func deploymentHas(budgets []ks.PodDisruptionBudget) func(appsv1.Deployment) (scorecard.TestScore, error) {
 	return func(deployment appsv1.Deployment) (score scorecard.TestScore, err error) {
-		if deployment.Spec.Replicas != nil && *deployment.Spec.Replicas < 2 {
+		// Replicas defaults to 1 when unset, and a PDB is not useful below 2 replicas
+		if deployment.Spec.Replicas == nil || *deployment.Spec.Replicas < 2 {
 			score.Skipped = true
 			score.AddComment("", "Skipped because the deployment has less than 2 replicas", "")
 			return
