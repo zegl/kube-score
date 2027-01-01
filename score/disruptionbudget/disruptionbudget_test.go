@@ -15,7 +15,7 @@ func TestStatefulSetReplicas(t *testing.T) {
 		grade   scorecard.Grade
 		skipped bool
 	}{
-		nil:        {scorecard.GradeCritical, false}, // failed
+		nil:        {0, true},                        // skipped, replicas defaults to 1
 		intptr(1):  {0, true},                        // skipped
 		intptr(10): {scorecard.GradeCritical, false}, // failed
 	}
@@ -42,7 +42,7 @@ func TestDeploymentReplicas(t *testing.T) {
 		grade   scorecard.Grade
 		skipped bool
 	}{
-		nil:        {scorecard.GradeCritical, false}, // failed
+		nil:        {0, true},                        // skipped, replicas defaults to 1
 		intptr(1):  {0, true},                        // skipped
 		intptr(10): {scorecard.GradeCritical, false}, // failed
 	}

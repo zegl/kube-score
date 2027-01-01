@@ -15,6 +15,7 @@ kind: StatefulSet
 metadata:
   name: statefulset-test-1
 spec:
+  replicas: 2
   selector:
     matchLabels:
       app: foo
